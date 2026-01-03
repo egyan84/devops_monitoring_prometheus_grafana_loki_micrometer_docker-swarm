@@ -1,0 +1,24 @@
+global:
+  smtp_smarthost: 'smtp.mail.ru:587'
+  smtp_from: 'egyan84@mail.ru'
+  smtp_auth_username: 'egyan84@mail.ru'
+  smtp_auth_password: 6KKhzpIDR8mVPpSyd5hO
+  smtp_require_tls: true
+  resolve_timeout: 5m
+
+route:
+  group_by: ['alertname']
+  group_wait: 10s
+  group_interval: 30s
+  repeat_interval: 1h
+  receiver: 'email-telegram'
+
+
+receivers:
+  - name: 'email-telegram'
+    email_configs:
+      - to: 'egyan84@mail.ru'
+        send_resolved: true
+    webhook_configs:
+      - url: 'http://telegram-webhook:8080/'
+        send_resolved: true

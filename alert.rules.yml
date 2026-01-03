@@ -1,0 +1,32 @@
+groups:
+  - name: critical_events
+    rules:
+      # 1. Free space on root filesystem < 100 MB
+      - alert: LowDiskSpace
+        expr: |
+          node_filesystem_avail_bytes{mountpoint="/", fstype=~"ext4|xfs"} < 100 * 1024 * 1024
+        for: 15s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Low disk space on {{ $labels.instance }}"
+          description: "Free space on / < 100 MB ({{ $value | humanize1024 }}B)"
+
+      # 2. Used RAM on node > 1 GB
+      - alert: HighNodeRAMUsage
+        expr: (node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes) > 1 * 1024 * 1024 * 1024
+        for: 15s
+        labels:
+          severity: critical
+        annotations:
+          summary: "High RAM usage on {{ $labels.instance }}"
+          description: "Used RAM > 1 GB ({{ $value | humanize1024 }}B)"
+
+      # 3. CPU usage for service > 10%
+      - alert: HighServiceCPU
+        expr: service_cpu_usage_ratio > 0.10
+        for: 15s
+        labels:
+          severity: critical
+        annotations:
+          summary: "High CPU in microservices"
